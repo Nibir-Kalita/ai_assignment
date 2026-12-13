@@ -1,75 +1,58 @@
 
-import heapq
+from collections import deque
 
-goal = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+initial = (1, 2, 3,
+         4, 0, 6,
+         7, 5, 8)
 
-def heuristic(state):
-    distance = 0
+goal = (1, 2, 3,
+        4, 5, 6,
+        7, 8, 0)
 
-    for i in range(9):
-        if state[i] != 0:
-            goal_pos = state[i] - 1
-            distance += abs(i // 3 - goal_pos // 3)
-            distance += abs(i % 3 - goal_pos % 3)
+def bfs(initial):
+    queue = deque([(initial, [])])
+    visited = {initial}
 
-    return distance
+    moves = [-3, 3, -1, 1]
 
-def get_neighbors(state):
-    neighbors = []
-    zero = state.index(0)
-    row, col = zero // 3, zero % 3
-
-    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-
-    for dr, dc in moves:
-        nr, nc = row + dr, col + dc
-
-        if 0 <= nr < 3 and 0 <= nc < 3:
-            new_pos = nr * 3 + nc
-            new_state = list(state)
-            new_state[zero], new_state[new_pos] = new_state[new_pos], new_state[zero]
-            neighbors.append(tuple(new_state))
-
-    return neighbors
-
-def solve(start):
-    pq = [(heuristic(start), 0, start, [])]
-    visited = set()
-
-    while pq:
-        f, g, state, path = heapq.heappop(pq)
-
-        if state in visited:
-            continue
-
-        visited.add(state)
-        path = path + [state]
+    while queue:
+        state, path = queue.popleft()
 
         if state == goal:
-            return path
+            return path + [state]
 
-        for neighbor in get_neighbors(state):
-            if neighbor not in visited:
-                new_g = g + 1
-                new_f = new_g + heuristic(neighbor)
-                heapq.heappush(pq, (new_f, new_g, neighbor, path))
+        zero = state.index(0)
+
+        for move in moves:
+            new_pos = zero + move
+
+            if new_pos < 0 or new_pos >= 9:
+                continue
+
+            if move == -1 and zero % 3 == 0:
+                continue
+            if move == 1 and zero % 3 == 2:
+                continue
+
+            new_state = list(state)
+            new_state[zero], new_state[new_pos] = (
+                new_state[new_pos], new_state[zero]
+            )
+
+            new_state = tuple(new_state)
+
+            if new_state not in visited:
+                visited.add(new_state)
+                queue.append((new_state, path + [state]))
 
     return None
 
-start = tuple(map(int, input("Enter 9 numbers (0 for blank): ").split()))
+solution = bfs(initial)
 
-if len(start) != 9 or set(start) != set(range(9)):
-    print("Invalid input")
+if solution:
+    for state in solution:
+        for i in range(0, 9, 3):
+            print(state[i:i+3])
+        print()
 else:
-    result = solve(start)
-
-    if result:
-        print("Steps:", len(result) - 1)
-
-        for state in result:
-            for i in range(0, 9, 3):
-                print(state[i:i+3])
-            print()
-    else:
-        print("No solution")
-
+    print("No solution")
