@@ -1,11 +1,12 @@
 
-board = [" "] * 9
+board = [" " for _ in range(9)]
 
-def print_board():
+def display():
+    print()
     for i in range(0, 9, 3):
         print("|".join(board[i:i+3]))
         if i < 6:
-            print("------")
+            print("-----")
 
 def check_winner():
     wins = [
@@ -18,74 +19,28 @@ def check_winner():
         if board[a] == board[b] == board[c] != " ":
             return board[a]
 
-    if " " not in board:
-        return "Draw"
-
     return None
 
-def minimax(is_max):
-    result = check_winner()
+player = "X"
 
-    if result == "X":
-        return 1
-    if result == "O":
-        return -1
-    if result == "Draw":
-        return 0
+for turn in range(9):
+    display()
 
-    if is_max:
-        best = -float("inf")
-        for i in range(9):
-            if board[i] == " ":
-                board[i] = "X"
-                best = max(best, minimax(False))
-                board[i] = " "
-        return best
-    else:
-        best = float("inf")
-        for i in range(9):
-            if board[i] == " ":
-                board[i] = "O"
-                best = min(best, minimax(True))
-                board[i] = " "
-        return best
+    pos = int(input(f"Player {player}, enter position (1-9): ")) - 1
 
-def computer_move():
-    best_score = float("inf")
-    move = -1
-
-    for i in range(9):
-        if board[i] == " ":
-            board[i] = "O"
-            score = minimax(True)
-            board[i] = " "
-
-            if score < best_score:
-                best_score = score
-                move = i
-
-    if move != -1:
-        board[move] = "O"
-
-while True:
-    print_board()
-
-    if check_winner():
-        break
-
-    move = int(input("Enter position (1-9): ")) - 1
-
-    if move < 0 or move >= 9 or board[move] != " ":
-        print("Invalid move")
+    if pos < 0 or pos >= 9 or board[pos] != " ":
+        print("Invalid position! Try again.")
         continue
 
-    board[move] = "X"
+    board[pos] = player
 
     if check_winner():
+        display()
+        print("Winner:", player)
         break
 
-    computer_move()
+    player = "O" if player == "X" else "X"
 
-print_board()
-print("Result:", check_winner())
-
+else:
+    display()
+    print("It's a Draw!")
